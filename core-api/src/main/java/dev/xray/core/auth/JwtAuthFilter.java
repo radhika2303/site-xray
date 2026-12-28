@@ -2,10 +2,8 @@ package dev.xray.core.auth;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -26,9 +24,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     if (header != null && header.startsWith("Bearer ")) {
       try {
         Claims c = jwt.parse(header.substring(7));
-        var auth = new UsernamePasswordAuthenticationToken(c.getSubject(), null,
-            List.of(new SimpleGrantedAuthority("ROLE_" + c.get("role", String.class))));
-        SecurityContextHolder.getContext().setAuthentication(auth);
+        String role = c.get("role", String.class);
+        SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(new Caller("USER", c.getSubject(), role), null,
+                List.of(new SimpleGrantedAuthority("ROLE_" + role))));
       } catch (JwtException | IllegalArgumentException e) {
         // invalid or expired token: request stays unauthenticated
       }

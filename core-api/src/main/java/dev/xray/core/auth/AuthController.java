@@ -1,15 +1,9 @@
 package dev.xray.core.auth;
 
 import jakarta.validation.Valid;
-import java.util.Map;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/v1")
@@ -26,8 +20,15 @@ public class AuthController {
     return auth.login(r);
   }
 
-  @GetMapping("/me")
-  public Map<String, String> me(Authentication a) {
-    return Map.of("userId", a.getName());
+  @PostMapping("/auth/refresh")
+  public AuthDtos.TokenResponse refresh(@Valid @RequestBody AuthDtos.RefreshRequest r) {
+    return auth.refresh(r.refreshToken());
   }
+
+  @PostMapping("/auth/logout")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void logout(@Valid @RequestBody AuthDtos.RefreshRequest r) { auth.logout(r.refreshToken()); }
+
+  @GetMapping("/me")
+  public Caller me(@AuthenticationPrincipal Caller caller) { return caller; }
 }
